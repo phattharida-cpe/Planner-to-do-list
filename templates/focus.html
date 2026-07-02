@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Focus Room</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-96x96.png') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='focus_style.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="side-nav">
+        <a href="{{ url_for('index') }}" class="nav-item nav-blue">
+            <i class="fas fa-calendar-alt text-xl"></i>
+            <span class="nav-tooltip nav-blue-bg">Planner</span>
+        </a>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item nav-purple">
+            <i class="fas fa-chart-pie text-xl"></i>
+            <span class="nav-tooltip nav-purple-bg">Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('focus') }}" class="nav-item nav-pink active">
+            <i class="fas fa-clock text-xl"></i>
+            <span class="nav-tooltip nav-pink-bg">Focus Mode</span>
+        </a>
+    </nav>
+
+    <div class="blob blob-purple"></div>
+    <div class="blob blob-yellow delay-2000"></div>
+    <div class="blob blob-pink delay-4000"></div>
+
+    
+    <div class="glass-panel-lg">
+        <h1 class="focus-title">
+            <i class="fas fa-stopwatch focus-icon"></i> Focus Room
+        </h1>
+        <p class="focus-subtext">Choose a task and start focusing!</p>
+
+        <div class="select-wrapper-lg">
+            <select id="taskSelect" class="task-select">
+                <option value="" disabled selected>Pick a task to focus on...</option>
+                {% for task in tasks %}
+                <option value="{{ task.id }}">{{ task.title }}</option>
+                {% endfor %}
+            </select>
+
+            <span class="select-arrow">
+                <i class="fas fa-chevron-down"></i>
+            </span>
+        </div>
+
+        <div class="timer-circle">
+            <div class="timer-content">
+                <div id="timerDisplay" class="timer-time">25:00</div>
+                <div class="timer-label">Minutes</div>
+            </div>
+        </div>
+
+        <div class="timer-controls">
+            <button id="startBtn" onclick="startTimer()" class="timer-btn btn-start">
+                <i class="fas fa-play play-icon"></i>
+            </button>
+
+            <button id="pauseBtn" onclick="pauseTimer()" class="timer-btn btn-pause hidden">
+                <i class="fas fa-pause"></i>
+            </button>
+
+            <button onclick="resetTimer()" class="timer-btn btn-reset">
+                <i class="fas fa-redo-alt"></i>
+            </button>
+        </div>
+
+        <div class="mode-buttons">
+            <button onclick="setMode(25)" class="mode-btn mode-pink">Pomodoro</button>
+            <button onclick="setMode(5)" class="mode-btn mode-blue">Short Break</button>
+            <button onclick="setMode(15)" class="mode-btn mode-purple">Long Break</button>
+        </div>
+
+    </div>
+
+    <!-- Script เดิม -->
+    <script>
+        let timerId = null;
+        let originalTime = 25 * 60;
+        let timeLeft = originalTime;
+        const display = document.getElementById('timerDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const taskSelect = document.getElementById('taskSelect');
+        
+        function updateDisplay() {
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            display.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+        
+        function startTimer() {
+            if (timerId) return;
+            if (taskSelect && taskSelect.value === "" && taskSelect.options.length > 1) {
+                alert("Please pick a task first!");
+                taskSelect.focus();
+                return;
+            }
+            startBtn.classList.add('hidden');
+            pauseBtn.classList.remove('hidden');
+            timerId = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    timerId = null;
+                    alert("Time's up! Good job! 💖");
+                    resetTimer();
+                }
+            }, 1000);
+        }
+        
+        function pauseTimer() {
+            clearInterval(timerId);
+            timerId = null;
+            startBtn.classList.remove('hidden');
+            pauseBtn.classList.add('hidden');
+        }
+        
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = originalTime;
+            updateDisplay();
+            document.title = "Focus Room";
+        }
+        
+        function setMode(minutes) {
+            pauseTimer();
+            originalTime = minutes * 60;
+            timeLeft = originalTime;
+            updateDisplay();
+        }
+        updateDisplay();
+        </script>
+</body>
+</html>

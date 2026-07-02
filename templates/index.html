@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Happy Plan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-96x96.png') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="main-bg">
+
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-msg 
+                        {% if category == 'success' %} flash-success
+                        {% elif category == 'warning' %} flash-warning
+                        {% else %} flash-error {% endif %}">
+                        <i class="fas fa-bell mr-2"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <nav class="sidebar-container">
+        <a href="{{ url_for('index') }}" class="nav-btn planner group">
+            <i class="fas fa-calendar-alt text-xl"></i>
+            <span class="tooltip blue">Planner</span>
+        </a>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-btn dashboard group">
+            <i class="fas fa-chart-pie text-xl"></i>
+            <span class="tooltip purple">Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('focus') }}" class="nav-btn focus group">
+            <i class="fas fa-clock text-xl"></i>
+            <span class="tooltip pink">Focus Mode</span>
+        </a>
+    </nav>
+
+    <div class="profile-panel glass-panel">
+        <div class="flex-center-gap">
+            {% if current_user.line_user_id %}
+                <span class="status-connected">
+                    <i class="fab fa-line text-lg"></i> Connected
+                </span>
+            {% else %}
+                <a href="{{ url_for('connect_line') }}" class="btn-connect">
+                    <i class="fab fa-line text-lg"></i> Connect Line
+                </a>
+            {% endif %}
+            
+            <div class="divider-vertical"></div>
+
+            <a href="{{ url_for('profile') }}" class="profile-link">
+                <div class="avatar-circle">
+                    <div class="avatar-inner">
+                        <i class="fas fa-user text-sm"></i>
+                    </div>
+                </div>
+                <span class="username-text">{{ current_user.username }}</span>
+            </a>
+            
+            <a href="{{ url_for('logout') }}" class="icon-logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="main-layout">
+
+        <div class="layout-main">
+
+            <div class="calendar-wrapper">
+                
+                <div class="flex-between">
+                    <div class="flex-center-gap">
+                        <div class="card-icon-pink">
+                            <i class="fas fa-calendar-day text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="title-strong">{{ month_name }}</h2>
+                            <p class="text-muted-lg">{{ display_year }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="pill-container">
+                        <a href="{{ url_for('index', year=prev_year, month=prev_month) }}" class="cal-nav-btn">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        <span class="w-px h-6 bg-gray-200"></span>
+                        <a href="{{ url_for('index', year=next_year, month=next_month) }}" class="cal-nav-btn">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="grid-cols-7">
+                    {% for day in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] %}
+                        <div class="weekday-header 
+                            {% if loop.first %} 
+                                text-red-400   
+                            {% else %} 
+                                text-gray-400 
+                            {% endif %}">
+                            {{ day }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="grid-cols-7-gap">
+                    {% for week in month_days %}
+                        {% for day in week %}
+                            {% set date_str = day.strftime('%Y-%m-%d') %}
+                            {% set day_tasks = tasks_by_date.get(date_str, []) %}
+                            
+                            <div class="calendar-cell group
+                                {% if day.month != month %} 
+                                    cell-empty
+                                {% elif day == today %} 
+                                    cell-today
+                                {% else %} 
+                                    cell-normal 
+                                {% endif %}"
+                                ><a href="{{ url_for('add_task', date=date_str) }}"></a>
+                                
+                                <div class="flex-between-start">
+                                    <span class="day-badge 
+                                        {% if day == today %} today
+                                        {% elif day.month != month %} text-gray-300
+                                        {% elif loop.index0 == 0 %} text-red-400
+                                        {% else %} text-gray-600 {% endif %}">
+                                        {{ day.day }}
+                                    </span>
+                                    
+                                    <a href="{{ url_for('add_task', date=date_str) }}" class="btn-add-task pointer-events-auto">
+                                        <i class="fas fa-plus text-[10px]"></i>
+                                    </a>
+                                </div>
+
+                                <div class="flex-col-tight">
+                                    {% for task in day_tasks %}
+                                        {% set badge_class =
+                                            'badge-event' if task.status == 'Event'
+                                            else ('badge-done' if task.status == 'Completed'
+                                            else ('badge-doing' if task.status == 'In Progress'
+                                            else 'badge-todo')) %}
+
+                                        
+                                        <a href="{{ url_for('edit_task', task_id=task.id) }}" 
+                                           onclick="event.stopPropagation();"
+                                           class="task-badge {{ badge_class }}">
+                                            {{ task.title }}
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+            
+           <div class="status-legend">
+                <div class="legend-item">
+                    <span class="dot dot-purple"></span> Event
+                </div>
+                <div class="legend-item">
+                    <span class="dot dot-rose"></span> Pending
+                </div>
+                <div class="legend-item">
+                    <span class="dot dot-amber"></span> Doing
+                </div>
+                <div class="legend-item">
+                    <span class="dot dot-green"></span> Done
+                </div>
+            </div>
+
+
+        </div> 
+
+        <div class="todo-column">
+            
+            <div class="todo-card">
+                
+                <div class="todo-header">
+    
+                    <div class="header-between">
+                        <div class="header-left">
+                            <div class="icon-box-pink">
+                                <i class="fas fa-list-check text-xl"></i>
+                            </div>
+                            <h2 class="section-title">To Do List</h2>
+                        </div>
+
+                        {% if current_view_date != today %}
+                        <a href="{{ url_for('index', year=year, month=month) }}" class="today-link" title="Return to today">
+                            <i class="fas fa-undo-alt today-icon"></i>
+                            <span>Today</span>
+                        </a>
+                        {% endif %}
+                    </div>
+
+
+                    <div class="calendar-nav">
+                        <a href="{{ url_for('index', year=year, month=month, selected_date=prev_view_date) }}"
+                        class="calendar-nav-btn">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+
+                        <div class="calendar-nav-center">
+                            <span class="calendar-nav-title">
+                                {% if current_view_date == today %}
+                                    Today
+                                {% else %}
+                                    {{ current_view_date.strftime('%d %b %Y') }}
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <a href="{{ url_for('index', year=year, month=month, selected_date=next_view_date) }}"
+                        class="calendar-nav-btn">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+
+                    
+                    <form action="{{ url_for('quick_add') }}" method="POST" class="relative group">
+                        <input type="hidden" name="due_date" value="{{ current_view_date }}">
+                        <input type="text" name="title" placeholder="Add task for {{ current_view_date.strftime('%d %b') }}..." required autocomplete="off"
+                                class="todo-input">
+                        <button type="submit" class="todo-submit">
+                            <i class="fas fa-plus text-sm"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="todo-list-container custom-scrollbar">
+                    
+                    {% set filtered_tasks = todo_tasks | selectattr('status', 'ne', 'Event') | list %}
+
+                    {% if filtered_tasks %}
+                        {% for task in filtered_tasks %}
+                            {% if task.is_done %}
+                                <div class="todo-item todo-item-completed">
+                                    <a href="{{ url_for('toggle_status', task_id=task.id) }}" 
+                                       class="check-circle check-done cursor-pointer shadow-sm">
+                                        <i class="fas fa-check"></i>
+                                    </a>
+                                    <span class="task-text-done">{{ task.title }}</span>
+                                    
+                                    <a href="{{ url_for('index', year=year, month=month, delete_id=task.id) }}" 
+                                         class="btn-quick-delete"
+                                         title="Delete">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="todo-item todo-item-pending group" style="position: relative;">
+                                    
+                                    <a href="{{ url_for('edit_task', task_id=task.id) }}" 
+                                    style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1;">
+                                    </a>
+                                    
+                                    <a href="{{ url_for('toggle_status', task_id=task.id) }}" 
+                                    onclick="event.stopPropagation();"
+                                    class="check-circle check-pending mt-0.5 flex-shrink-0"
+                                    style="position: relative; z-index: 20; text-decoration: none;">
+                                    <i class="fas fa-check text-xs text-transparent group-hover:text-pink-300 transition-colors"></i>
+                                    </a>
+                                    
+                                    <div class="task-content">
+                                        <p class="task-title">{{ task.title }}</p>
+                                        
+                                        <div class="horizontal-center-gap">
+                                            {% if task.status == 'General' %}
+                                                <span class="tag-pill tag-general">General</span>
+                                            {% else %}
+                                                <span class="tag-pill tag-general">{{ task.due_date.strftime('%d %b') }}</span>
+                                            {% endif %}
+                                            
+                                            {% if task.status == 'In Progress' %}
+                                                <span class="tag-pill tag-doing">Doing</span>
+                                            {% elif task.status == 'Pending' %}
+                                                <span class="tag-pill tag-todo">To Do</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <a href="{{ url_for('delete_task', task_id=task.id) }}" 
+                                    class="btn-quick-delete cursor-pointer"
+                                    title="Delete"
+                                    style="position: relative; z-index: 20;">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                       <div class="task-placeholder">
+                            <div class="task-placeholder-icon">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            <p>No tasks yet!</p>
+                            <p>Enjoy your free time 💖</p>
+                        </div>   
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    {% if confirm_delete_id %}
+    <div class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-icon">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+
+            <h3 class="modal-title">Delete Task?</h3>
+            <p class="modal-text">Are you sure you want to delete this task?<br>This action cannot be undone.</p>
+
+            <div class="modal-actions">
+                <a href="{{ url_for('index', year=year, month=month) }}" class="modal-cancel">
+                    Cancel
+                </a>
+                <a href="{{ url_for('delete_task', task_id=confirm_delete_id) }}" class="modal-confirm">
+                    Yes, Delete
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</body>
+</html>

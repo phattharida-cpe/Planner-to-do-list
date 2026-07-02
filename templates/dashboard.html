@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-96x96.png') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard_style.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+<body>
+    <nav class="side-nav">
+        <!-- Planner -->
+        <a href="{{ url_for('index') }}" class="planner">
+            <i class="fas fa-calendar-alt text-xl"></i>
+            <span class="tooltip-blue">Planner</span>
+        </a>
+
+        <!-- 2. Dashboard (Active State) -->
+        <a href="{{ url_for('dashboard') }}" class="dashboard">
+            <i class="fas fa-chart-pie text-xl"></i>
+            <span class="tooltip-purple">Dashboard</span>
+        </a>
+
+        <!-- 3. Focus -->
+        <a href="{{ url_for('focus') }}" class="focus-mode">
+            <i class="fas fa-clock text-xl"></i>
+            <span class="tooltip-pink">Focus Mode</span>
+        </a>
+    </nav>
+
+    <nav class="navbar">
+        <div class="glass-panel">
+            <div class="nav-left">
+                <span class="nav-title">
+                    <i class="fas fa-chart-line nav-icon"></i> Dashboard
+                </span>
+            </div>
+            <div class="nav-right">
+                <span class="user-greeting">Hello, {{ current_user.username }}!</span>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+
+    <div class="main-container">
+        
+        <!-- Stats Cards Grid -->
+        <div class="stats-grid">
+                    <div class="stat-card total">
+                        <div class="stat-icon total-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <h3 class="stat-title">Total</h3>
+                        <p class="stat-value">{{ total }}</p>
+                    </div>
+
+                    <div class="stat-card events">
+                        <div class="stat-icon events-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <h3 class="stat-title">Events</h3>
+                        <p class="stat-value">{{ events }}</p>
+                    </div>
+
+                    <div class="stat-card pending">
+                        <div class="stat-icon pending-icon">
+                            <i class="fas fa-hourglass-start"></i>
+                        </div>
+                        <h3 class="stat-title">To Do</h3>
+                        <p class="stat-value">{{ pending }}</p>
+                    </div>
+
+                    <div class="stat-card progress">
+                        <div class="stat-icon progress-icon">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                        <h3 class="stat-title">Doing</h3>
+                        <p class="stat-value">{{ progress }}</p>
+                    </div>
+
+                    <div class="stat-card completed">
+                        <div class="stat-icon completed-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h3 class="stat-title">Done</h3>
+                        <p class="stat-value">{{ completed }}</p>
+                    </div>
+                </div>
+
+
+                <!-- Urgent Tasks Section -->
+                <div class="urgent-panel">
+            <div class="urgent-header">
+                <div class="urgent-icon">
+                    <i class="fas fa-fire-alt"></i>
+                </div>
+                <h2 class="urgent-title">Urgent Tasks (Next 3 Days)</h2>
+            </div>
+
+            {% if urgent %}
+            <div class="table-wrapper">
+                <table class="urgent-table">
+                    <thead>
+                        <tr class="table-head-row">
+                            <th class="th-name">Task Name</th>
+                            <th class="th-date">Due Date</th>
+                            <th class="th-status">Status</th>
+                            <th class="th-action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-body">
+                        {% for task in urgent %}
+                        <tr class="task-row">
+                            <td class="task-title">
+                                {{ task.title }}
+                            </td>
+                            <td class="task-date">
+                                <span class="date-badge">
+                                    {{ task.due_date.strftime('%d %b') }}
+                                </span>
+                            </td>
+                            <td class="task-status">
+                                <span class="status-badge
+                                {{ 'status-progress' if task.status == 'In Progress' else 'status-rose' }}">
+                                    {{ task.status }}
+                                </span>
+                            </td>
+                            <td class="task-action">
+                                <a href="{{ url_for('edit_task', task_id=task.id) }}" class="edit-btn">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-mug-hot"></i>
+                </div>
+                <p class="empty-title">No urgent tasks.</p>
+                <p class="empty-sub">Time to relax 💖</p>
+            </div>
+            {% endif %}
+        </div>
+
+
+    </div>
+</body>
+</html>

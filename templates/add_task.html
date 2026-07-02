@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Add New Task</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-96x96.png') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='add_task_style.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="glass-card">
+        
+        <div class="icon-wrapper">
+            <div class="icon-gradient">
+                <i class="fas fa-plus"></i>
+            </div>
+            <h2 class="title-main">New Task</h2>
+            <p class="subtitle-text">What do you want to accomplish?</p>
+        </div>
+        
+        <form method="POST" class="task-form">
+            <div class="group">
+                <label class="form-label">Title</label>
+                <div class="input-group">
+                    <span class="input-icon">
+                        <i class="fas fa-heading"></i>
+                    </span>
+                    <input type="text" name="title" required class="input-field" placeholder="e.g. Test Exam">
+                </div>
+            </div>
+            
+            <div class="group">
+                <label class="form-label">Details</label>
+                <div class="input-wrapper">
+                     <span class="textarea-icon">
+                        <i class="fas fa-align-left"></i>
+                    </span>
+                    <textarea name="description" rows="3" 
+                        class="input-field" 
+                        placeholder="Add some details..."></textarea>
+                </div>
+            </div>
+
+           <div>
+                <label class="form-label">Status</label>
+                <div class="select-wrapper">
+                    <select name="status"class="select-field">
+                        <option value="Pending">🔴 Pending</option>
+                        <option value="In Progress">🟡 In Progress</option>
+                        <option value="Completed">🟢 Completed</option>
+                        <option value="Event">📅 Event</option>
+                    </select>
+
+                    <span class="select-icon-left">
+                        <i class="fas fa-tasks"></i>
+                    </span>
+                    <span class="select-icon-right">
+                        <i class="fas fa-chevron-down"></i>
+                    </span>
+                </div>
+            </div>
+
+            
+            <div class="grid-layout">
+                <div>
+                    <label class="form-label">Due Date</label>
+                    <input type="date" name="due_date" value="{{ pre_date }}" required 
+                        class="form-input">
+                </div>
+                <div>
+                    <label class="form-label">Remind Me</label>
+                    <input type="datetime-local" name="notification_time" 
+                        class="form-input">
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('index') }}" class="btn-cancel">
+                    Cancel
+                </a>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-check mr-2"></i> Save Task
+                </button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
